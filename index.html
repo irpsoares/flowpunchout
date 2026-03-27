@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.15);
+
+    --user: #6366f1;
+    --user-glow: rgba(99,102,241,0.25);
+    --user-light: #a5b4fc;
+
+    --sap: #0ea5e9;
+    --sap-glow: rgba(14,165,233,0.25);
+    --sap-light: #7dd3fc;
+
+    --portal: #f59e0b;
+    --portal-glow: rgba(245,158,11,0.25);
+    --portal-light: #fcd34d;
+
+    --aprovacao: #10b981;
+    --aprovacao-glow: rgba(16,185,129,0.25);
+    --aprovacao-light: #6ee7b7;
+
+    --success: #22c55e;
+
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --text-mid: #94a3b8;
+
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Syne', sans-serif;
+
+    --r: 10px;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: var(--mono);
+    color: var(--text);
+    padding: 24px 20px 40px;
+    min-height: 100vh;
+  }
+
+  .header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header h1 {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+  }
+
+  .header span {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Swimlane grid */
+  .flow-container {
+    display: grid;
+    grid-template-columns: 140px 1fr 1fr 1fr 1fr;
+    gap: 0;
+    position: relative;
+  }
+
+  .lane-header {
+    padding: 10px 14px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    border-bottom: 2px solid;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+  }
+
+  .lane-header .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .lh-label { font-size: 10px; }
+
+  .lh-user    { color: var(--user-light);    border-color: var(--user);    }
+  .lh-portal  { color: var(--portal-light);  border-color: var(--portal);  }
+  .lh-sap     { color: var(--sap-light);     border-color: var(--sap);     }
+  .lh-aprov   { color: var(--aprovacao-light); border-color: var(--aprovacao); }
+
+  .lh-label-col {
+    padding: 10px 0;
+    border-bottom: 2px solid var(--border);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Lane body rows */
+  .lane-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid var(--border);
+    padding: 0 8px;
+  }
+
+  .lane-body:last-child { border-right: none; }
+
+  .step-label-col {
+    border-right: 1px solid var(--border);
+    padding: 0 12px 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  /* Step rows */
+  .step-row {
+    display: contents;
+  }
+
+  .step-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 28px 12px 0 0;
+    min-height: 90px;
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    font-size: 10px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-title {
+    font-size: 11px;
+    color: var(--text-mid);
+    line-height: 1.4;
+  }
+
+  /* NODE CARD */
+  .node {
+    position: relative;
+    margin: 20px 0 0;
+    padding: 12px 14px;
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    width: 100%;
+    transition: transform 0.18s, box-shadow 0.18s;
+    cursor: default;
+  }
+
+  .node:hover {
+    transform: translateY(-2px);
+  }
+
+  .node-title {
+    font-family: var(--display);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .node-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .node-badge {
+    position: absolute;
+    top: -8px;
+    right: 10px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  /* Colors per lane */
+  .node-user    { border-color: rgba(99,102,241,0.35); }
+  .node-user:hover    { box-shadow: 0 8px 32px var(--user-glow); border-color: var(--user); }
+  .node-user .node-title { color: var(--user-light); }
+  .node-user .node-badge { background: rgba(99,102,241,0.15); color: var(--user-light); border: 1px solid rgba(99,102,241,0.3); }
+
+  .node-portal  { border-color: rgba(245,158,11,0.35); }
+  .node-portal:hover  { box-shadow: 0 8px 32px var(--portal-glow); border-color: var(--portal); }
+  .node-portal .node-title { color: var(--portal-light); }
+  .node-portal .node-badge { background: rgba(245,158,11,0.12); color: var(--portal-light); border: 1px solid rgba(245,158,11,0.3); }
+
+  .node-sap     { border-color: rgba(14,165,233,0.35); }
+  .node-sap:hover     { box-shadow: 0 8px 32px var(--sap-glow); border-color: var(--sap); }
+  .node-sap .node-title { color: var(--sap-light); }
+  .node-sap .node-badge { background: rgba(14,165,233,0.12); color: var(--sap-light); border: 1px solid rgba(14,165,233,0.3); }
+
+  .node-aprov   { border-color: rgba(16,185,129,0.35); }
+  .node-aprov:hover   { box-shadow: 0 8px 32px var(--aprovacao-glow); border-color: var(--aprovacao); }
+  .node-aprov .node-title { color: var(--aprovacao-light); }
+  .node-aprov .node-badge { background: rgba(16,185,129,0.12); color: var(--aprovacao-light); border: 1px solid rgba(16,185,129,0.3); }
+
+  .node-success { border-color: rgba(34,197,94,0.4); }
+  .node-success:hover { box-shadow: 0 8px 32px rgba(34,197,94,0.2); border-color: var(--success); }
+  .node-success .node-title { color: #86efac; }
+  .node-success .node-badge { background: rgba(34,197,94,0.12); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
+
+  /* Connector arrows inside cells */
+  .arrow-down {
+    width: 1px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .arrow-line {
+    width: 1px;
+    height: 18px;
+  }
+
+  .arrow-head {
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+  }
+
+  .arr-user    .arrow-line { background: var(--user); }
+  .arr-user    .arrow-head { border-top: 6px solid var(--user); }
+  .arr-portal  .arrow-line { background: var(--portal); }
+  .arr-portal  .arrow-head { border-top: 6px solid var(--portal); }
+  .arr-sap     .arrow-line { background: var(--sap); }
+  .arr-sap     .arrow-head { border-top: 6px solid var(--sap); }
+  .arr-aprov   .arrow-line { background: var(--aprovacao); }
+  .arr-aprov   .arrow-head { border-top: 6px solid var(--aprovacao); }
+
+  /* Cross-lane connectors: SVG overlay */
+  .svg-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* Phase dividers */
+  .phase-divider {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0 8px;
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .phase-divider span {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .phase-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    color: var(--text-mid);
+    letter-spacing: 0.06em;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Cross-lane arrow label */
+  .conn-label {
+    font-size: 10px;
+    fill: var(--text-dim);
+    font-family: var(--mono);
+  }
+
+  /* spacer cell */
+  .spacer { min-height: 18px; }
+
+  /* reprovado note */
+  .reject-note {
+    font-size: 10px;
+    color: #f87171;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 6px;
+    padding: 5px 9px;
+    width: 100%;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+</style>
+
+<div class="header">
+  <h1>Fluxo de Compra — Punchout SAP/Catálogo</h1>
+  <span>processo end-to-end</span>
+</div>
+
+<!-- We'll build this as a structured table-like layout using CSS grid -->
+<div style="position:relative">
+
+<!-- HEADERS -->
+<div class="flow-container" id="fc">
+
+  <div class="lh-label-col">etapa</div>
+  <div class="lane-header lh-user"><div class="dot" style="background:var(--user)"></div><span class="lh-label">Usuário</span></div>
+  <div class="lane-header lh-portal"><div class="dot" style="background:var(--portal)"></div><span class="lh-label">Portal / Catálogo</span></div>
+  <div class="lane-header lh-sap"><div class="dot" style="background:var(--sap)"></div><span class="lh-label">SAP</span></div>
+  <div class="lane-header lh-aprov"><div class="dot" style="background:var(--aprovacao)"></div><span class="lh-label">Aprovação</span></div>
+
+  <!-- ── FASE 1 ── -->
+  <div class="phase-divider"><span>Fase 01 — Acesso e navegação no catálogo</span></div>
+
+  <!-- Step 1 -->
+  <div class="step-label-col">
+    <div class="step-label">
+      <div class="step-num">01</div>
+      <div class="step-title">Acessa o<br>portal</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-user">
+      <div class="node-badge">início</div>
+      <div class="node-title">Acessa o portal</div>
+      <div class="node-sub">Login com credenciais<br>corporativas (SSO)</div>
+    </div>
+    <div class="arrow-down arr-user"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-user">
+      <div class="node-title">Seleciona catálogo</div>
+      <div class="node-sub">Punchout ou catálogo<br>estático disponível</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-portal" style="margin-top:20px">
+      <div class="node-badge">punchout</div>
+      <div class="node-title">Portal inicia sessão</div>
+      <div class="node-sub">Autenticação SSO/OCI<br>com o fornecedor</div>
+    </div>
+    <div class="arrow-down arr-portal"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-portal">
+      <div class="node-title">Catálogo exibido</div>
+      <div class="node-sub">Itens, preços e<br>disponibilidade em tempo real</div>
+    </div>
+  </div>
+  <div class="lane-body"></div>
+  <div class="lane-body"></div>
+
+  <!-- ── FASE 2 ── -->
+  <div class="phase-divider"><span>Fase 02 — Criação do carrinho e envio ao SAP</span></div>
+
+  <!-- Step 2 -->
+  <div class="step-label-col">
+    <div class="step-label">
+      <div class="step-num">02</div>
+      <div class="step-title">Monta o<br>carrinho</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-user">
+      <div class="node-title">Adiciona itens ao carrinho</div>
+      <div class="node-sub">Quantidade, SKU<br>e centro de custo</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-portal" style="margin-top:20px">
+      <div class="node-title">Carrinho confirmado</div>
+      <div class="node-sub">Subtotal calculado<br>com impostos e frete</div>
+    </div>
+    <div class="arrow-down arr-portal"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-portal">
+      <div class="node-title">Transfer cart → SAP</div>
+      <div class="node-sub">Payload OCI/cXML<br>enviado para o ERP</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-sap" style="margin-top:20px">
+      <div class="node-badge">integração</div>
+      <div class="node-title">SAP recebe payload</div>
+      <div class="node-sub">Dados mapeados para<br>campos da RC (ME51N)</div>
+    </div>
+    <div class="arrow-down arr-sap"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-sap">
+      <div class="node-title">RC criada no SAP</div>
+      <div class="node-sub">Nº documento gerado<br>status: aguardando aprovação</div>
+    </div>
+  </div>
+  <div class="lane-body"></div>
+
+  <!-- ── FASE 3 ── -->
+  <div class="phase-divider"><span>Fase 03 — Aprovação da Requisição de Compra</span></div>
+
+  <!-- Step 3 -->
+  <div class="step-label-col">
+    <div class="step-label">
+      <div class="step-num">03</div>
+      <div class="step-title">Aprovação<br>da RC</div>
+    </div>
+  </div>
+  <div class="lane-body"></div>
+  <div class="lane-body"></div>
+  <div class="lane-body">
+    <div class="node node-sap" style="margin-top:20px">
+      <div class="node-title">Workflow SAP disparado</div>
+      <div class="node-sub">Alçada definida por<br>valor e centro de custo</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-aprov" style="margin-top:20px">
+      <div class="node-badge">decisão</div>
+      <div class="node-title">Aprovador recebe tarefa</div>
+      <div class="node-sub">E-mail / notificação<br>no SAP Fiori</div>
+    </div>
+    <div class="arrow-down arr-aprov"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-aprov">
+      <div class="node-title">Analisa e decide</div>
+      <div class="node-sub">Aprova ou reprova<br>com justificativa</div>
+    </div>
+    <div class="reject-note">↩ Reprovada → notifica solicitante e encerra o fluxo</div>
+  </div>
+
+  <!-- ── FASE 4 ── -->
+  <div class="phase-divider"><span>Fase 04 — Integração SAP → Portal e criação do Pedido</span></div>
+
+  <!-- Step 4 -->
+  <div class="step-label-col">
+    <div class="step-label">
+      <div class="step-num">04</div>
+      <div class="step-title">RC aprovada<br>→ Portal</div>
+    </div>
+  </div>
+  <div class="lane-body"></div>
+  <div class="lane-body">
+    <div class="node node-portal" style="margin-top:20px">
+      <div class="node-badge">retorno</div>
+      <div class="node-title">Portal recebe RC aprovada</div>
+      <div class="node-sub">Dados da RC transmitidos<br>via API / middleware</div>
+    </div>
+    <div class="arrow-down arr-portal"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-portal">
+      <div class="node-title">Pedido criado no portal</div>
+      <div class="node-sub">PO do fornecedor gerada<br>com nº RC do SAP vinculado</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-sap" style="margin-top:20px">
+      <div class="node-title">RC aprovada no SAP</div>
+      <div class="node-sub">Status atualizado<br>liberada para conversão em PO</div>
+    </div>
+    <div class="arrow-down arr-sap"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-sap">
+      <div class="node-title">PO gerada no SAP</div>
+      <div class="node-sub">ME21N — Pedido de<br>compra criado automaticamente</div>
+    </div>
+  </div>
+  <div class="lane-body"></div>
+
+  <!-- ── FASE 5 ── -->
+  <div class="phase-divider"><span>Fase 05 — Aprovação do Pedido de Compra</span></div>
+
+  <!-- Step 5 -->
+  <div class="step-label-col">
+    <div class="step-label">
+      <div class="step-num">05</div>
+      <div class="step-title">Aprovação<br>da PO</div>
+    </div>
+  </div>
+  <div class="lane-body"></div>
+  <div class="lane-body"></div>
+  <div class="lane-body">
+    <div class="node node-sap" style="margin-top:20px">
+      <div class="node-title">Workflow de PO disparado</div>
+      <div class="node-sub">Alçada de aprovação<br>para pedido de compra</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-aprov" style="margin-top:20px">
+      <div class="node-title">Aprovador analisa PO</div>
+      <div class="node-sub">Verifica valores, fornecedor<br>e condições comerciais</div>
+    </div>
+    <div class="arrow-down arr-aprov"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="node node-aprov">
+      <div class="node-title">PO aprovada</div>
+      <div class="node-sub">Status: aprovado<br>liberado para envio</div>
+    </div>
+  </div>
+
+  <!-- ── FASE 6 ── -->
+  <div class="phase-divider"><span>Fase 06 — Transmissão ao Fornecedor e Conclusão</span></div>
+
+  <!-- Step 6 -->
+  <div class="step-label-col">
+    <div class="step-label">
+      <div class="step-num">06</div>
+      <div class="step-title">Envio e<br>fechamento</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-success" style="margin-top:20px">
+      <div class="node-title">Solicitante notificado</div>
+      <div class="node-sub">E-mail de confirmação<br>com nº do pedido</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-portal" style="margin-top:20px">
+      <div class="node-badge">concluído</div>
+      <div class="node-title">Pedido transmitido</div>
+      <div class="node-sub">EDI / e-mail enviado<br>ao fornecedor</div>
+    </div>
+  </div>
+  <div class="lane-body">
+    <div class="node node-success" style="margin-top:20px">
+      <div class="node-badge">fim</div>
+      <div class="node-title">PO aprovada e enviada</div>
+      <div class="node-sub">SAP atualizado, rastreio<br>e recebimento habilitados</div>
+    </div>
+  </div>
+  <div class="lane-body"></div>
+
+</div><!-- end flow-container -->
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--user)"></div>Ação do usuário</div>
+  <div class="legend-dot" style="background:var(--portal);border-radius:2px;width:8px;height:8px;flex-shrink:0"></div><div class="legend-item" style="margin-left:-12px">Portal / Catálogo</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--sap)"></div>Processamento SAP</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--aprovacao)"></div>Aprovação</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div>Conclusão</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Reprovação / exceção</div>
+</div>
+
+<script>
+  // Staggered card entrance animation
+  const nodes = document.querySelectorAll('.node');
+  nodes.forEach((n, i) => {
+    n.style.opacity = '0';
+    n.style.transform = 'translateY(12px)';
+    n.style.transition = `opacity 0.35s ease ${i * 40}ms, transform 0.35s ease ${i * 40}ms, box-shadow 0.18s, border-color 0.18s`;
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  nodes.forEach(n => observer.observe(n));
+
+  // Phase dividers entrance
+  const phases = document.querySelectorAll('.phase-divider');
+  phases.forEach((p, i) => {
+    p.style.opacity = '0';
+    p.style.transition = `opacity 0.5s ease ${i * 80 + 100}ms`;
+    setTimeout(() => { p.style.opacity = '1'; }, 200 + i * 80);
+  });
+</script>
